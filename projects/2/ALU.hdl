@@ -41,5 +41,28 @@ CHIP ALU {
         ng;      // if (out < 0)  equals 1, else 0
 
     PARTS:
-    //// Replace this comment with your code.
+    // Implementing zx and zy
+    Mux16(a = x, b[0..15] = false, sel = zx, out = bit1);
+    Mux16(a = y, b[0..15] = false, sel = zy, out = bit3);
+
+    // Implementing nx and ny
+    Not16(in = bit1, out = notx);
+    Not16(in = bit3, out = noty);
+    Mux16(a = bit1, b = notx, sel = nx, out = bit2);
+    Mux16(a = bit3, b = noty, sel = ny, out = bit4);
+
+    // Implementing f
+    Add16(a = bit2, b = bit4, out = addition);
+    And16(a = bit2, b = bit4, out = and);
+    Mux16(a = and, b = addition, sel = f, out = final);
+
+    // Implementing no
+    Not16(in = final, out = nofinal);
+    Mux16(a = final, b = nofinal, sel = no, out = out, out[0..7] = rightpart, out[8..15] = leftpart, out[15] = ng); // Negative number will have 1 as first
+
+    // Implementing nz by checking right part and left part of output if there is any 1 in there
+    Or8Way(in = rightpart, out = rightor);
+    Or8Way(in = leftpart, out = leftor);
+    Or(a = rightor, b = leftor, out = notzr);
+    Not(in = notzr, out = zr);
 }
